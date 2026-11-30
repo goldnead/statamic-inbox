@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 — 2026-11-30
+
+### Changed
+
+- **`inbox:fetch` and `inbox:reclassify` report failures through the exit code.** `inbox:fetch` returns a failure code when any mailbox fails to fetch; the other mailboxes are still fetched. `inbox:reclassify --reconsider-skipped` counts IMAP and processing errors as their own `Errors` line and returns a failure code when there are any. Before, both commands returned success even when a mailbox had failed, so a scheduler or the server log could not tell.
+- **`inbox:fetch --mailbox=<id>` fails for an unknown mailbox ID.** An ID that matches no active mailbox is reported as an error and returns a failure code instead of an empty success.
+- **Reclassify: a failed server lookup is no longer "not found".** With `--reconsider-skipped`, a record whose lookup on the IMAP server fails is counted under the new `Errors` line, not under "not found on the server".
+
+### Fixed
+
+- **Reply sending: errors while building the mail now mark the message.** An invalid address or a missing attachment file used to escape before the send and leave the reply looking sent. Both now leave the reason in `send_error`, and a missing attachment file aborts the send instead of going out as an empty attachment. A job that dies outside the send (queue timeout, worker killed) also writes its reason to `send_error`. A delivered reply is never marked as failed.
+- **Changing a mailbox's inbox folder resets its UID cursor.** The UIDs of the old folder mean nothing in the new one, so the cursor and UIDValidity are cleared when the folder changes. A folder named `inbox` in any case counts as `INBOX`.
+- **Logging for failures that were silent:** the AI draft call that could not be reached, an attachment without content that is skipped (only the filename length and Message-ID are logged), and a failed unread count in the navigation.
+
+### Upgrading
+
+- No migration, no new config key, no Control-Panel bundle change. Minor version: the exit codes of `inbox:fetch` and `inbox:reclassify` and the unknown-ID behaviour of `inbox:fetch` change, which schedulers and scripts that check exit codes will notice.
+
 ## 0.2.5 — 2026-11-16
 
 ### Changed

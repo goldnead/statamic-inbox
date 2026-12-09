@@ -3,6 +3,7 @@
 namespace Goldnead\StatamicInbox\Tests;
 
 use Goldnead\StatamicInbox\ServiceProvider;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Statamic\Facades\CP\Nav;
@@ -18,6 +19,9 @@ abstract class TestCase extends AddonTestCase
 
     /** @var list<callable> Nav::extend() callbacks bootAddon() registered. */
     public array $navCallbacks = [];
+
+    /** Where this test's roles.yaml and groups.yaml go; removed again in tearDown. */
+    private ?string $usersDirectory = null;
 
     protected function setUp(): void
     {
@@ -50,6 +54,10 @@ abstract class TestCase extends AddonTestCase
         Carbon::setTestNow();
 
         parent::tearDown();
+
+        if ($this->usersDirectory !== null && is_dir($this->usersDirectory)) {
+            (new Filesystem)->deleteDirectory($this->usersDirectory);
+        }
     }
 
     /**
@@ -114,6 +122,15 @@ abstract class TestCase extends AddonTestCase
         $app['config']->set('mail.default', 'array');
         $app['config']->set('mail.from', ['address' => 'noreply@example.test', 'name' => 'Test']);
         $app['config']->set('filesystems.disks.local.root', sys_get_temp_dir().'/inbox-test-'.getmypid());
+
+        // Roles and groups live in YAML files. By default those are the files
+        // in the Testbench skeleton under vendor/, which every run adds to and
+        // nothing removes. Statamic builds one stache index per role, so the
+        // suite got slower with every run. A directory of its own per test
+        // keeps it at the speed of its first run.
+        $this->usersDirectory = sys_get_temp_dir().'/inbox-roles-'.getmypid().'-'.uniqid();
+        $app['config']->set('statamic.users.repositories.file.paths.roles', $this->usersDirectory.'/roles.yaml');
+        $app['config']->set('statamic.users.repositories.file.paths.groups', $this->usersDirectory.'/groups.yaml');
     }
 
     /**

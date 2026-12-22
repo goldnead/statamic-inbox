@@ -8,7 +8,8 @@ export function statusLabel(status) {
     return {
         open: __('Open'),
         waiting: __('Waiting'),
-        closed: __('Closed'),
+        // Namespaced: a JSON key "Closed" renamed core's word everywhere.
+        closed: __('inbox::cp.closed'),
         snoozed: __('Snoozed'),
         new: __('New'),
     }[status] ?? status;

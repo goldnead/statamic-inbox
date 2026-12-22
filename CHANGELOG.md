@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The addon no longer translates the global word "Closed". In a German Control Panel it read "Erledigt" everywhere; only the inbox's own status does now (`inbox::cp.closed`). Required for Statamic 6.45.0.
+
 ## 0.3.0 — 2026-11-30
 
 ### Changed

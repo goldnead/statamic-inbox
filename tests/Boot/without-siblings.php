@@ -20,6 +20,7 @@ use Goldnead\StatamicInbox\Sending\ReplySender;
 use Goldnead\StatamicInbox\ServiceProvider;
 use Goldnead\StatamicInbox\Tests\Fakes\ArrayTransportFactory;
 use Goldnead\StatamicInbox\Tests\Fakes\FakeMailboxClientFactory;
+use Illuminate\Support\Carbon;
 use Orchestra\Testbench\Foundation\Application;
 
 $loader = require __DIR__.'/../../vendor/autoload.php';
@@ -42,6 +43,10 @@ foreach ([
 }
 
 $app = Application::create(options: ['extra' => ['dont-discover' => ['*']]]);
+
+// The fixtures are dated September 2026; on the real clock they drop out of the
+// 90-day import window. Same instant as TestCase.
+Carbon::setTestNow('2026-09-25 12:00:00 UTC');
 $app['config']->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
 $app['config']->set('database.default', 'testing');
 $app['config']->set('database.connections.testing', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);

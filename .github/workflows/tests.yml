@@ -163,6 +163,11 @@ jobs:
         with:
           node-version: '22'
 
+      # @statamic/cms resolves from vendor/, so the version installed here decides
+      # what the bundle looks like. Pin the one dist/ was built against.
+      - name: Pin statamic/cms to the dist build version
+        run: composer require "statamic/cms:6.45.0" --no-update --no-interaction
+
       # @statamic/cms resolves from vendor/, so Composer must run first.
       - run: composer update --prefer-dist --no-interaction
 

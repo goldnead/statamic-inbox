@@ -4,6 +4,7 @@
  * this bundle is externalised against. The names must read exactly as the
  * controllers render them.
  */
+import './support/csrf';
 import { registerIconSetFromStrings } from '@statamic/cms/ui';
 import ConversationsIndex from './pages/Conversations/Index.vue';
 import ConversationsShow from './pages/Conversations/Show.vue';

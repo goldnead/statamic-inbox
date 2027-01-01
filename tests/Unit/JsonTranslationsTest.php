@@ -16,5 +16,8 @@ it('does not translate its own name into a settings label', function (): void {
         ->and(array_keys(array_filter($own, fn (string $value, string $key): bool => isset($core[$key]) && $core[$key] !== $value, ARRAY_FILTER_USE_BOTH)))->toBe([]);
 
     app()->setLocale('de');
-    expect(Settings::settingsTitle())->toBe('Postfach-Einstellungen');
+    expect(Settings::settingsTitle())->toBe('Postfach-Einstellungen')
+        // The addon's own word for a closed conversation, as PHP and the CP's JS see it.
+        ->and(__('inbox::cp.closed'))->toBe('Erledigt')
+        ->and(app('translator')->toJson())->toHaveKey('inbox::cp.closed', 'Erledigt');
 });

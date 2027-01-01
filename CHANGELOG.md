@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Control Panel requests no longer answer 419 when the browser holds a second `XSRF-TOKEN` cookie (for example from a production site on the same parent domain): the bundle now sends the session token as `X-CSRF-TOKEN`. The committed build was rebuilt.
 - The addon no longer translates the global word "Closed". In a German Control Panel it read "Erledigt" everywhere; only the inbox's own status does now (`inbox::cp.closed`). Required for Statamic 6.45.0.
 
 ## 0.3.0 — 2026-11-30
